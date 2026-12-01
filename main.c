@@ -3,6 +3,7 @@
 #include <stdbool.h>
 
 #define SERVO_HOLDING_PERIOD 5000U
+#define SERVO_CLOSING_PERIOD 1000U
 #define SERVO_CLOSED_PULSE 1000U
 #define SERVO_OPEN_PULSE   2000U
 
@@ -48,16 +49,21 @@ int main(void)
             {
                 if(now - lastServoChange >= SERVO_HOLDING_PERIOD)
                 {
+                    UART_sendStr("State: CLOSING\r\n");
+                    BSP_servoSetPulse(SERVO_CLOSED_PULSE);
+
+                    lastServoChange = now;
                     servoState = SERVO_CLOSE;
                 }
                 break;
             }
             case SERVO_CLOSE:
             {
-                UART_sendStr("State: CLOSING\r\n");
-                BSP_servoSetPulse(SERVO_CLOSED_PULSE);
-                servoState = SERVO_IDLE;
-                UART_sendStr("State: IDLE\r\n");
+                if(now - lastServoChange >= SERVO_CLOSING_PERIOD)
+                {
+                    servoState = SERVO_IDLE;
+                    UART_sendStr("State: IDLE\r\n");
+                }
                 break;
             }
         }
