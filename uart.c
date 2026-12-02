@@ -1,5 +1,7 @@
 #include "uart.h"
+#include "bsp.h"
 #include "stm32c0xx.h"
+#include <stddef.h>
 
 void UART_sendChar(char c)
 {
@@ -20,6 +22,42 @@ void UART_sendStr(const char *str)
     }
 }
 
+void UART_sendTwoDigits(u8 value)
+{
+    UART_sendChar('0' + (value / 10U));
+    UART_sendChar('0' + (value % 10U));
+}
+
+UART_RxStatus UART_readChar(char *c)
+{
+    if (c == NULL)
+    {
+        return UART_RX_ERROR;
+    }
+    u32 status = USART2->ISR;
+    if (status & (USART_ISR_ORE_Msk |
+                  USART_ISR_FE_Msk  |
+                  USART_ISR_NE_Msk  |
+                  USART_ISR_PE_Msk))
+    {
+        if (status & USART_ISR_RXNE_RXFNE_Msk)
+        {
+            (void)USART2->RDR;
+        }
+        USART2->ICR = USART_ICR_ORECF_Msk |
+                      USART_ICR_FECF_Msk  |
+                      USART_ICR_NECF_Msk  |
+                      USART_ICR_PECF_Msk;
+        return UART_RX_ERROR;
+    }
+    if (!(status & USART_ISR_RXNE_RXFNE_Msk))
+    {
+        return UART_RX_NO_DATA;
+    }
+    *c = (char)USART2->RDR;
+    return UART_RX_OK;
+}
+
 void UART_init(void)
 {
     RCC->IOPENR |= RCC_IOPENR_GPIOAEN; //enable gpioa
@@ -29,5 +67,5 @@ void UART_init(void)
     GPIOA->AFR[0] &= ~(GPIO_AFRL_AFSEL2_Msk | GPIO_AFRL_AFSEL3_Msk); //set the alternate function as uart
     GPIOA->AFR[0] |= (GPIO_AFRL_AFSEL2_0 | GPIO_AFRL_AFSEL3_0); //set the alternate function as uart
     USART2->BRR = 104; // baud rate
-    USART2->CR1 |= USART_CR1_TE_Msk | USART_CR1_UE_Msk; //enable TE and UE
+    USART2->CR1 |= USART_CR1_TE_Msk | USART_CR1_RE_Msk | USART_CR1_UE_Msk; //enable TE RE UE
 }

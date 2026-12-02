@@ -27,11 +27,15 @@ SOURCES = main.c \
           system_stm32c0xx.c \
 	  runtime.c \
 	  hx711.c \
+	  i2c.c \
+	  ds3231.c \
           startup_stm32c031c6tx.s
 
 HEADERS = bsp.h \
 	  uart.h \
-	  hx711.h
+	  hx711.h \
+	  i2c.h \
+	  ds3231.h
 
 all: $(TARGET).elf $(TARGET).bin
 

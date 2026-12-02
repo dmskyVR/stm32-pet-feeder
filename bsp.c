@@ -1,7 +1,10 @@
 #include "bsp.h"
+#include "i2c.h"
 #include "stm32c031xx.h"
 #include "uart.h"
 #include "stm32c0xx.h"
+#include "ds3231.h"
+#include <stddef.h>
 
 static volatile u32 tickCounter = 0U;
 static volatile bool buttonPressed = false;
@@ -83,6 +86,7 @@ void BSP_init(void)
     SysTick_init();
     BSP_servoInit();
     BSP_EXTI_init();
+    I2C_init();
 }
 
 bool BSP_buttonPressed(void)
