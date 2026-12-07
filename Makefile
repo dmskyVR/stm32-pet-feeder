@@ -25,14 +25,10 @@ LDFLAGS = -T $(LINKER) \
           -Wl,--gc-sections \
           -Wl,-Map=$(BUILD)/$(TARGET).map
 
-SOURCES = app/main.c \
-          bsp/bsp.c \
-          drivers/uart.c \
-          drivers/i2c.c \
-          drivers/ds3231.c \
-          drivers/hx711.c \
-          startup/system_stm32c0xx.c \
-          startup/runtime.c \
+SOURCES = $(wildcard app/*.c) \
+          $(wildcard bsp/*.c) \
+          $(wildcard drivers/*.c) \
+          $(wildcard startup/*.c) \
           startup/startup_stm32c031c6tx.s
 
 HEADERS = $(wildcard include/*.h)
