@@ -4,8 +4,10 @@
 
 #define SERVO_HOLDING_PERIOD 5000U
 #define SERVO_CLOSING_PERIOD 1000U
-#define SERVO_CLOSED_PULSE 1000U
-#define SERVO_OPEN_PULSE   2000U
+#define SERVO_CLOSED_PULSE   1000U
+#define SERVO_OPEN_PULSE     2000U
+#define FEEDER_MIN_WEIGHT    5U
+#define FEEDER_MAX_WEIGHT    100U
 
 typedef enum {
     SERVO_OPEN,
@@ -16,6 +18,7 @@ typedef enum {
 
 static u32 lastServoChange;
 static ServoState servoState;
+static u16 targetWeightGrams = 30U;
 
 void Feeder_init(void)
 {
@@ -75,4 +78,46 @@ void Feeder_update(u32 now)
             break;
         }
     }
+}
+
+const char *Feeder_getStateString(void)
+{
+    switch(servoState)
+    {
+        case(SERVO_IDLE):
+        {
+            return "IDLE";
+        }
+        case(SERVO_OPEN):
+        {
+            return "OPENING";
+        }
+        case(SERVO_HOLD):
+        {
+            return "HOLDING";
+        }
+        case(SERVO_CLOSE):
+        {
+            return "CLOSING";
+        }
+        default:
+        {
+            return "UNKNOWN";
+        }
+    }
+}
+
+bool Feeder_setTargetWeight(u16 grams)
+{
+    if(grams < FEEDER_MIN_WEIGHT || grams > FEEDER_MAX_WEIGHT)
+    {
+        return false;
+    }
+    targetWeightGrams = grams;
+    return true;
+}
+
+u16 Feeder_getTargetWeight(void)
+{
+    return targetWeightGrams;
 }
