@@ -1,4 +1,5 @@
 #include "bsp.h"
+#include "hx711.h"
 #include "uart.h"
 #include "ds3231.h"
 #include <stdbool.h>
@@ -73,6 +74,8 @@ int main(void)
     ServoState servoState = SERVO_IDLE;
     DS3231_Time currentTime;
     u32 lastRTCRead = BSP_getTicks();
+    i32 rawWeight = 0;
+    u32 lastWeightRead = BSP_getTicks();
     UART_sendStr("Pet Feeder: Initialized\r\n");
     UART_sendStr("State: IDLE\r\n");
     while(1)
@@ -150,6 +153,20 @@ int main(void)
             else
             {
                 UART_sendStr("RTC: Read failed\r\n");
+            }
+        }
+        if((u32)now - lastWeightRead >= 500U)
+        {
+            lastWeightRead = now;
+            if(HX711_readRaw(&rawWeight))
+            {
+                UART_sendStr("HX711 Raw: ");
+                UART_sendi32(rawWeight);
+                UART_sendStr("\r\n");
+            }
+            else
+            {
+                UART_sendStr("HX711: Not ready\r\n");
             }
         }
         switch(servoState)

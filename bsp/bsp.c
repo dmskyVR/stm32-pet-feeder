@@ -3,7 +3,7 @@
 #include "stm32c031xx.h"
 #include "uart.h"
 #include "stm32c0xx.h"
-#include "ds3231.h"
+#include "hx711.h"
 #include <stddef.h>
 
 static volatile u32 tickCounter = 0U;
@@ -87,6 +87,7 @@ void BSP_init(void)
     BSP_servoInit();
     BSP_EXTI_init();
     I2C_init();
+    HX711_init();
 }
 
 bool BSP_buttonPressed(void)

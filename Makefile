@@ -3,50 +3,53 @@ OBJCOPY = arm-none-eabi-objcopy
 SIZE = arm-none-eabi-size
 
 TARGET = $(notdir $(CURDIR))
+BUILD = build
 
 REF = $(HOME)/development/systems-embedded/references/STM32CubeC0
 
 CMSIS = $(REF)/Drivers/CMSIS
 DEVICE = $(CMSIS)/Device/ST/STM32C0xx
 
+LINKER = linker/STM32C031C6TX_FLASH.ld
+
 CFLAGS = -mcpu=cortex-m0plus -mthumb \
          -O0 -g3 -Wall -Wextra \
          -DSTM32C031xx \
+         -Iinclude \
          -I$(CMSIS)/Include \
          -I$(DEVICE)/Include \
          -ffunction-sections -fdata-sections
 
-LDFLAGS = -T STM32C031C6TX_FLASH.ld \
+LDFLAGS = -T $(LINKER) \
           -nostdlib \
           -Wl,--gc-sections \
-          -Wl,-Map=$(TARGET).map
+          -Wl,-Map=$(BUILD)/$(TARGET).map
 
-SOURCES = main.c \
-	  bsp.c \
-	  uart.c \
-          system_stm32c0xx.c \
-	  runtime.c \
-	  hx711.c \
-	  i2c.c \
-	  ds3231.c \
-          startup_stm32c031c6tx.s
+SOURCES = app/main.c \
+          bsp/bsp.c \
+          drivers/uart.c \
+          drivers/i2c.c \
+          drivers/ds3231.c \
+          drivers/hx711.c \
+          startup/system_stm32c0xx.c \
+          startup/runtime.c \
+          startup/startup_stm32c031c6tx.s
 
-HEADERS = bsp.h \
-	  uart.h \
-	  hx711.h \
-	  i2c.h \
-	  ds3231.h
+HEADERS = $(wildcard include/*.h)
 
-all: $(TARGET).elf $(TARGET).bin
+all: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).bin
 
-$(TARGET).elf: $(SOURCES) $(HEADERS)
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(BUILD)/$(TARGET).elf: $(SOURCES) $(HEADERS) $(LINKER) | $(BUILD)
 	$(CC) $(CFLAGS) $(SOURCES) $(LDFLAGS) -o $@
 	$(SIZE) $@
 
-$(TARGET).bin: $(TARGET).elf
+$(BUILD)/$(TARGET).bin: $(BUILD)/$(TARGET).elf
 	$(OBJCOPY) -O binary $< $@
 
 clean:
-	rm -f $(TARGET).elf $(TARGET).bin $(TARGET).map
+	rm -rf $(BUILD)
 
 .PHONY: all clean

@@ -77,3 +77,5 @@ bool HX711_readRaw(int32_t *result)
     }
     return true; // Read successful
 }
+
+

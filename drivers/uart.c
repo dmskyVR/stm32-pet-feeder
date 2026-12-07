@@ -69,3 +69,37 @@ void UART_init(void)
     USART2->BRR = 104; // baud rate
     USART2->CR1 |= USART_CR1_TE_Msk | USART_CR1_RE_Msk | USART_CR1_UE_Msk; //enable TE RE UE
 }
+
+void UART_sendi32(i32 value)
+{
+    if(value == 0)
+    {
+        UART_sendChar('0');
+        return;
+    }
+    u32 magnitude;
+    if(value < 0)
+    {
+        UART_sendChar('-');
+        magnitude = -(u32)value;
+    }
+    else
+    {
+        magnitude = (u32)value;
+    }
+    char buf[10];
+    u32 i = 0;
+    char digit;
+    while(magnitude != 0)
+    {
+        digit = (magnitude % 10) + '0';
+        magnitude /= 10;
+        buf[i] = digit;
+        ++i;
+    }
+    while(i != 0)
+    {
+        --i;
+        UART_sendChar(buf[i]);
+    }
+}

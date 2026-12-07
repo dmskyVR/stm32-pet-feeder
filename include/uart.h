@@ -15,5 +15,6 @@ void UART_sendStr(const char *str);
 void UART_sendTwoDigits(u8 value);
 UART_RxStatus UART_readChar(char *c);
 void UART_init(void);
+void UART_sendi32(i32 value);
 
 #endif
